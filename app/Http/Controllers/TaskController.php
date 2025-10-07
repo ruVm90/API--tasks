@@ -21,7 +21,12 @@ class TaskController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $task = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
+        $newTask = Task::create($task);
+        return response()->json($newTask, 201);
     }
 
     /**
@@ -29,7 +34,7 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        //
+        return response()->json($task);
     }
 
     /**
@@ -37,7 +42,13 @@ class TaskController extends Controller
      */
     public function update(Request $request, Task $task)
     {
-        //
+        $data = $request->validate([
+            'title' => 'sometimes|required|string|max:255',
+            'description' => 'sometimes|nullable|string',
+            'completed' => 'sometimes|boolean',
+        ]);
+        $task->update($data);
+        return response()->json($task);
     }
 
     /**
@@ -45,6 +56,7 @@ class TaskController extends Controller
      */
     public function destroy(Task $task)
     {
-        //
+        $task->delete();
+        return response()->json(null, 204);
     }
 }
