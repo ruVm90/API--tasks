@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Task;
 use Illuminate\Http\Request;
 
@@ -13,19 +15,16 @@ class TaskController extends Controller
     public function index(Request $request)
     {
         
-        return response()->json($request->user()->tasks());
+        return response()->json($request->user()->tasks()->get());
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreTaskRequest $request)
     {
-        $task = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-        ]);
-        $newTask = $request->user()->tasks()->create($task);
+        $validated = $request->validated();
+        $newTask = $request->user()->tasks()->create($validated);
         return response()->json($newTask, 201);
     }
 
@@ -40,16 +39,12 @@ class TaskController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Task $task)
+    public function update(UpdateTaskRequest $request, Task $task)
     {
         if ($task->user_id !== $request->user()->id){
             return response()->json(['message' => 'Unauthorized'], 403);
         }
-        $data = $request->validate([
-            'title' => 'sometimes|required|string|max:255',
-            'description' => 'sometimes|nullable|string',
-            'completed' => 'sometimes|boolean',
-        ]);
+        $data = $request->validated();
         $task->update($data);
         return response()->json($task);
     }
