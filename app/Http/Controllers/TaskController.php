@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DeleteTaskRequest;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
+use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use Illuminate\Http\Request;
 
@@ -14,8 +16,8 @@ class TaskController extends Controller
      */
     public function index(Request $request)
     {
-        
-        return response()->json($request->user()->tasks()->get());
+        $tasks = $request->user()->tasks()->get();
+        return TaskResource::collection($tasks);
     }
 
     /**
@@ -25,7 +27,7 @@ class TaskController extends Controller
     {
         $validated = $request->validated();
         $newTask = $request->user()->tasks()->create($validated);
-        return response()->json($newTask, 201);
+        return response()->json(new TaskResource($newTask), 201);
     }
 
     /**
@@ -33,7 +35,7 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        return response()->json($task);
+        return new TaskResource($task);
     }
 
     /**
@@ -41,22 +43,17 @@ class TaskController extends Controller
      */
     public function update(UpdateTaskRequest $request, Task $task)
     {
-        if ($task->user_id !== $request->user()->id){
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
         $data = $request->validated();
         $task->update($data);
-        return response()->json($task);
+        return new TaskResource($task);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, Task $task)
+    public function destroy(DeleteTaskRequest $request, Task $task)
     {
-        if ($task->user_id !== $request->user()->id){
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
+    
         $task->delete();
         return response()->json(null, 204);
     }
